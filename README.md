@@ -3,9 +3,9 @@
 **Contributors:** [eslin87](https://profiles.wordpress.org/eslin87/)  
 **Tags:** reusable, centralized, content, block  
 **Requires at least:** 7.0  
-**Requires PHP:** 8.0  
-**Tested up to:** 7.1  
-**Stable tag:** 1.1.7  
+**Requires PHP:** 8.3  
+**Tested up to:** 7.2  
+**Stable tag:** 1.1.8  
 **License:** GPLv2 or later  
 **License URI:** https://www.gnu.org/licenses/gpl-2.0.html  
 
@@ -21,7 +21,7 @@ This section describes how to install the plugin and get it working.
 
 ### Requirements ###
 
-1. PHP 8.0 is the minimum version you should be using.
+1. PHP 8.3 is the minimum version you should be using.
 1. Gutenberg (or block) editor is enabled.
 
 ### Instructions ###
@@ -37,6 +37,18 @@ This section describes how to install the plugin and get it working.
 
 
 ## Changelog ##
+
+### 1.1.8 (12/09/2026) ###
+
+* Security: Unlisted ReBlock posts can no longer be found by guessing their post ID, and their pages no longer link to neighboring ReBlock posts.
+* Security: New unlisted ReBlock links now use a stronger random value, so they are much harder to guess.
+* Fix role permission changes not being saved or applied the first time they are saved.
+* Fix a PHP warning when the Handles setting is saved with an empty or invalid value.
+* Fix the ReBlock Embed Code panel failing to load in some cases.
+* Load the editor sidebar script with the correct dependencies and cache version for newer WordPress versions.
+* Add a title to ReBlock iframes for screen reader users.
+* Minor code cleanup for PHP 8.6 compatibility.
+* Correct the minimum PHP version listed in the requirements.
 
 ### 1.1.7 (11/02/2026) ###
 

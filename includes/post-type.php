@@ -540,8 +540,7 @@ add_action( 'wp_enqueue_scripts', __NAMESPACE__.'\\reblock_remove_all_styles_and
  *
  * - Applies only to posts of the REBLOCK post type.
  * - Checks the plugin option `reblock_hash_slug_option` before applying.
- * - For new posts, generates a unique slug using microtime and a random password.
- * - Hashes the base string using MD5 to ensure a unique, fixed-length slug.
+ * - For new posts, generates a 32-character hexadecimal slug from cryptographically secure random bytes.
  *
  * @param array $data    Sanitized post data.
  * @param array $postarr Raw post data.
@@ -560,11 +559,7 @@ function reblock_hash_slug( $data, $postarr ) {
     $is_new_post = empty( $postarr['ID'] ) || get_post_status( $postarr['ID'] ) === false;
 
     if ( $is_new_post ) {
-        $time = microtime( true );
-        $rand = wp_generate_password( 6, false );
-        $base = 'reblock-' . $time . '-' . $rand;
-
-        $data['post_name'] = md5( $base );
+        $data['post_name'] = bin2hex( random_bytes( 16 ) );
     }
 
     return $data;
@@ -701,4 +696,58 @@ function reblock_exclude_from_sitemaps( $post_types ) {
 }
 
 add_filter( 'wp_sitemaps_post_types', __NAMESPACE__.'\\reblock_exclude_from_sitemaps' );
-?>
+
+/**
+ * Prevents unlisted ReBlock posts from being discovered without their hashed URL.
+ *
+ * - Returns a 404 when an unlisted ReBlock post is requested by ID (e.g., `?post_type=reblock&p=123`) instead of its slug.
+ * - Removes the previous/next post links from the page head so one URL does not reveal others.
+ * - Users who can edit the post (e.g., previews) are not affected.
+ *
+ * @return void
+ */
+function reblock_protect_unlisted_single() {
+    if ( ! get_option( 'reblock_hash_slug_option', false ) || ! is_singular( REBLOCK_POST_TYPE_NAME ) ) {
+        return;
+    }
+
+    remove_action( 'wp_head', 'adjacent_posts_rel_link_wp_head', 10 );
+
+    if ( '' !== (string) get_query_var( 'name' ) || '' !== (string) get_query_var( REBLOCK_POST_TYPE_NAME ) ) {
+        return;
+    }
+
+    if ( current_user_can( 'edit_post', get_queried_object_id() ) ) {
+        return;
+    }
+
+    global $wp_query;
+    $wp_query->set_404();
+    status_header( 404 );
+    nocache_headers();
+}
+
+// Runs before redirect_canonical (priority 10).
+add_action( 'template_redirect', __NAMESPACE__.'\\reblock_protect_unlisted_single', 1 );
+
+/**
+ * Stops WordPress from redirecting ID-based URLs (e.g., `?p=123`) to an unlisted ReBlock post's hashed URL.
+ *
+ * @param string|false $redirect_url The redirect URL.
+ * @return string|false The redirect URL, or false to cancel the redirect.
+ */
+function reblock_prevent_unlisted_redirect( $redirect_url ) {
+    if ( ! $redirect_url || ! get_option( 'reblock_hash_slug_option', false ) ) {
+        return $redirect_url;
+    }
+
+    $post_id = max( (int) get_query_var( 'p' ), (int) get_query_var( 'page_id' ), (int) get_query_var( 'attachment_id' ) );
+
+    if ( $post_id && REBLOCK_POST_TYPE_NAME === get_post_type( $post_id ) && ! current_user_can( 'edit_post', $post_id ) ) {
+        return false;
+    }
+
+    return $redirect_url;
+}
+
+add_filter( 'redirect_canonical', __NAMESPACE__.'\\reblock_prevent_unlisted_redirect' );

@@ -305,7 +305,10 @@ function reblock_allow_global_styles() {
 }
 
 function reblock_sanitize_styles_scripts( $input ) {
-    $lines = preg_split( '/[\r\n]+/', $input );
+    if ( ! is_scalar( $input ) ) {
+        return '';
+    }
+    $lines = preg_split( '/[\r\n]+/', (string) $input );
     $lines = array_filter( array_map( 'trim', $lines ) );
     if ( in_array( '*', $lines ) ) {
         return '*';
@@ -331,13 +334,19 @@ function reblock_permission_section() {
 }
 
 function reblock_sanitize_roles( $input ) {
-    // Make sure the input is an array
-    if ( is_array( $input ) ) {
-        // Sanitize each value and convert the array into a comma-separated string
-        $input = array_map( 'sanitize_text_field', $input );
-        return implode( ',', $input );
+    // WordPress sanitizes again when the option is first added, so the saved string must also be accepted.
+    if ( is_string( $input ) ) {
+        $input = explode( ',', $input );
     }
-    return '';
+
+    if ( ! is_array( $input ) ) {
+        return '';
+    }
+
+    $input = array_map( 'trim', array_map( 'sanitize_text_field', array_filter( $input, 'is_string' ) ) );
+    $roles = array_intersect( array_unique( $input ), array_keys( wp_roles()->get_names() ) );
+
+    return implode( ',', $roles );
 }
 
 function reblock_allowed_roles() {
@@ -413,4 +422,9 @@ function reblock_option_updated( $option, $old_value, $new_value ) {
 }
 
 add_action( 'updated_option', __NAMESPACE__.'\\reblock_option_updated', 10, 3 );
-?>
+
+function reblock_option_added( $option, $value ) {
+    reblock_option_updated( $option, '', $value );
+}
+
+add_action( 'added_option', __NAMESPACE__.'\\reblock_option_added', 10, 2 );

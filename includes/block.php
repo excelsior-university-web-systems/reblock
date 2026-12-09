@@ -84,7 +84,8 @@ function reblock_content_renderer( $attributes ) {
     if ( $use_iframe ) {
         $permalink = get_permalink( $post );
         return sprintf(
-            '<iframe data-reblock="%d" style="width: 100%%; height: auto; overflow: hidden; border: none;" scrolling="no" src="%s"></iframe>',
+            '<iframe title="%s" data-reblock="%d" style="width: 100%%; height: auto; overflow: hidden; border: none;" scrolling="no" src="%s"></iframe>',
+            esc_attr( get_the_title( $post ) ),
             $post->ID,
             esc_url( $permalink )
         );
@@ -133,11 +134,13 @@ function reblock_enqueue_block_editor_assets() {
             wp_add_inline_style( 'reblock-reblock-block-selector-editor-style', $css );
         }
 
+        $sidebar_asset = include plugin_dir_path( __FILE__ ) . '../build/reblock-sidebar.asset.php';
+
         wp_enqueue_script(
             'reblock-sidebar',
-            plugin_dir_url(__FILE__) . '../build/reblock-sidebar.js',
-            ['wp-plugins', 'wp-edit-post', 'wp-element', 'wp-components', 'wp-data'],
-            filemtime(__FILE__),
+            plugin_dir_url( __FILE__ ) . '../build/reblock-sidebar.js',
+            $sidebar_asset['dependencies'],
+            $sidebar_asset['version'],
             true
         );
 
@@ -215,4 +218,3 @@ function modify_reblock_content( $content ) {
 
     return $html;
 }
-?>
