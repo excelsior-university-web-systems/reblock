@@ -1,6 +1,6 @@
 {
   "name": "reblock",
-  "version": "1.1.7",
+  "version": "1.1.8",
   "description": "A WordPress plugin that manages reusable content blocks.",
   "main": "build/index.js",
   "scripts": {
@@ -30,16 +30,16 @@
   "author": "",
   "license": "GPLv3",
   "devDependencies": {
-    "@wordpress/scripts": "^37.0.0",
+    "@wordpress/scripts": "^37.3.0",
     "adm-zip": "^0.6.1",
     "archiver": "^8.0.0",
     "fs-extra": "^11.4.1",
     "grunt": "^1.6.3",
     "grunt-sass": "^4.1.0",
     "grunt-wp-readme-to-markdown": "^2.1.0",
-    "sass": "^1.107.1"
+    "sass": "^1.109.0"
   },
   "dependencies": {
-    "@wordpress/icons": "^19.0.0"
+    "@wordpress/icons": "^21.1.0"
   }
 }

@@ -5,9 +5,9 @@
  * Description:       ReBlock creates a centralized content hub to efficiently manage common reusable content blocks, ensuring consistency, quality, and accessibility.
  * Author:            Ethan Lin
  * Author URI:        https://profiles.wordpress.org/eslin87/
- * Version:           1.1.7
+ * Version:           1.1.8
  * Requires at least: 7.0
- * Requires PHP:      8.0
+ * Requires PHP:      8.3
  * License:           GPLv2 or later
  */
 
