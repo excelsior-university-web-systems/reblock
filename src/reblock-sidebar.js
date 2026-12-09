@@ -133,10 +133,9 @@ const ReBlockEmbedPanel = () => {
     const postTitle = useSelect( (select) => select('core/editor').getEditedPostAttribute( 'title' ), [] );
     const permalink = useSelect( (select) => select('core/editor').getPermalink(), [] );
     const publiclyViewable = usePublicViewable();
+    const [copied, setCopied] = useState( false );
 
     if ( !publiclyViewable ) return null;
-
-    const [copied, setCopied] = useState( false );
     const iframeCode = `<div><iframe title="${escapeAttribute(postTitle)}" data-reblock="${postId}" style="width: 100%; height: auto; overflow: hidden; border: none;" scrolling="no" src="${permalink}"></iframe></div>`;
 
     const copyToClipboard = () => {

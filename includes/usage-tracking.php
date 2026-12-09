@@ -130,7 +130,7 @@ function reblock_update_reverse_index( $post_id, $post, $update ) {
 
         // filter out any entries matching this post
         $filtered = array_filter( $used_in, function( $e ) use ( $post_id ) {
-            return intval( $e['id'] ) !== $post_id;
+            return is_array( $e ) && isset( $e['id'] ) && intval( $e['id'] ) !== $post_id;
         } );
 
         if ( empty( $filtered ) ) {
@@ -171,7 +171,7 @@ function reblock_cleanup_reverse_index( $post_id ) {
     foreach ( array_map( 'intval', $referenced_ids ) as $block_id ) {
         $used_in = get_post_meta( $block_id, '_reblock_used_in', true );
         if ( is_array( $used_in ) ) {
-            $filtered = array_filter( $used_in, fn( $e ) => intval( $e['id'] ) !== $post_id );
+            $filtered = array_filter( $used_in, fn( $e ) => is_array( $e ) && isset( $e['id'] ) && intval( $e['id'] ) !== $post_id );
             if ( empty( $filtered ) ) {
                 delete_post_meta( $block_id, '_reblock_used_in' );
             } else {
@@ -182,4 +182,3 @@ function reblock_cleanup_reverse_index( $post_id ) {
 }
 
 add_action( 'before_delete_post', __NAMESPACE__.'\\reblock_cleanup_reverse_index' );
-?>
